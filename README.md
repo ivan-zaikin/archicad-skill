@@ -81,6 +81,44 @@ claude
 /plugin install archicad-skill@archicad-skill
 ```
 
+### Шаг 7 (необязательно). Аддон Tapir для Archicad
+
+Встроенный API Archicad 25 умеет в основном только читать данные. Бесплатный
+аддон **Tapir** добавляет к нему около 190 команд: пересчёт зон прямо из
+скрипта, настоящие границы помещений (а не прямоугольник вокруг зоны), связи
+элементов между собой, IFC-свойства, публикация, создание и изменение
+геометрии. Ставится на Archicad 25 — обновлять сам Archicad не нужно.
+
+1. Скачайте файл аддона для Archicad 25 (Windows):
+   **[TapirAddOn_AC25_Win.apx](https://github.com/ENZYME-APD/tapir-archicad-automation/releases/latest/download/TapirAddOn_AC25_Win.apx)**
+   Для Archicad 26–29 и для macOS — [таблица со всеми ссылками](https://github.com/ENZYME-APD/tapir-archicad-automation#archicad-add-on).
+2. Положите файл в постоянную папку, например `C:\Archicad-AddOns\`.
+   Archicad запоминает путь к файлу: если потом удалить или перенести его,
+   аддон перестанет загружаться. Папка «Загрузки» для этого не годится.
+3. Запустите Archicad и откройте **Параметры → Менеджер Дополнений**
+   (в английской версии — *Options → Add-On Manager*).
+4. Перейдите на вкладку **«Правка списка доступных Дополнений»**
+   (*Edit List of Available Add-Ons*) и нажмите кнопку **«Добавить»** (*Add*).
+5. Укажите скачанный файл `.apx` и нажмите **OK**.
+6. Перезапустите Archicad.
+
+**Проверка.** При запущенном Archicad с открытым проектом выполните в
+PowerShell:
+
+```
+curl.exe -s -X POST http://127.0.0.1:19723 -H "Content-Type: application/json" -d '{"command":"API.IsAddOnCommandAvailable","parameters":{"addOnCommandId":{"commandNamespace":"TapirCommand","commandName":"GetAddOnVersion"}}}'
+```
+
+Ответ `{"succeeded":true,"result":true}` означает, что аддон установлен и
+отвечает. Можно и проще — спросить в чате: **«проверь, установлен ли аддон
+Tapir»**.
+
+> Команды Tapir вызываются через `API.ExecuteAddOnCommand` с
+> `commandNamespace: "TapirCommand"`. Полный список —
+> [в документации Tapir](https://enzyme-apd.github.io/tapir-archicad-automation/archicad-addon/).
+> Сам скилл пока построен на штатных командах Archicad и Tapir не использует;
+> аддон расширяет то, что можно попросить у Claude вручную.
+
 ---
 
 ## Обновление плагина
@@ -140,3 +178,5 @@ skills/archicad/
 - Полигон зоны API не отдаёт (только bounding box) — для точных площадей
   нестандартных форм нужен IFC-экспорт
 - Поддерживается AC25; часть команд из новых версий Archicad недоступна
+- Первые два ограничения — свойство штатного API; аддон Tapir (Шаг 7) их
+  снимает, но скилл пока работает без него

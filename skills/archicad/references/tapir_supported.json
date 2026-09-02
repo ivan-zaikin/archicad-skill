@@ -1,0 +1,974 @@
+{
+  "productInfo": {
+    "version": 25,
+    "buildNumber": 5010,
+    "languageCode": "RUS"
+  },
+  "tapirVersion": "1.5.8",
+  "registered": [
+    "GetAddOnVersion",
+    "GetArchicadLocation",
+    "QuitArchicad",
+    "GetCurrentWindowType",
+    "ChangeWindow",
+    "GetUserGSID",
+    "ShowAlert",
+    "GetSpecialFolders",
+    "GetProjectInfo",
+    "GetProjectInfoFields",
+    "SetProjectInfoField",
+    "CreateProjectInfoFields",
+    "DeleteProjectInfoFields",
+    "GetStories",
+    "SetStories",
+    "GetHotlinks",
+    "OpenProject",
+    "CloseProject",
+    "SaveProject",
+    "GetCalculationUnits",
+    "GetGeoLocation",
+    "SetGeoLocation",
+    "PrintView",
+    "RebuildView",
+    "GetSelectedElements",
+    "GetElementsByType",
+    "GetAllElements",
+    "ChangeSelectionOfElements",
+    "FilterElements",
+    "GetDetailsOfElements",
+    "SetDetailsOfElements",
+    "Get3DBoundingBoxes",
+    "GetSubelementsOfHierarchicalElements",
+    "GetConnectedElements",
+    "GetSectionElements",
+    "GetRelationsOfElements",
+    "GetZoneBoundaries",
+    "UpdateZones",
+    "GetCollisions",
+    "HighlightElements",
+    "MoveElements",
+    "RotateElements",
+    "DeleteElements",
+    "LockElements",
+    "UnlockElements",
+    "GetGDLParametersOfElements",
+    "SetGDLParametersOfElements",
+    "CreateColumns",
+    "CreateWalls",
+    "CreateBeams",
+    "CreateStairs",
+    "CreateSlabs",
+    "CreateWindows",
+    "CreateDoors",
+    "CreateOpenings",
+    "CreateMorphs",
+    "CreateRoofs",
+    "CreateAssociativeDimensions",
+    "CreateAssociativeDimensionsOnSection",
+    "CreateWallThicknessDimensions",
+    "GetDimensionData",
+    "CreateZones",
+    "CreatePolylines",
+    "CreateLineElements",
+    "CreateArcs",
+    "CreateCircles",
+    "CreateHotspots",
+    "CreateHatches",
+    "CreateSplines",
+    "CreateObjects",
+    "CreateLamps",
+    "CreateMeshes",
+    "CreateLabels",
+    "CreateTexts",
+    "ModifyWalls",
+    "ModifyBeams",
+    "ModifySlabs",
+    "ModifyColumns",
+    "ModifyWindows",
+    "ModifyDoors",
+    "ModifyMorphs",
+    "ModifyRoofs",
+    "ModifyMeshes",
+    "ModifyObjects",
+    "ModifyLamps",
+    "GetElementPreviewImage",
+    "GetRoomImage",
+    "SetElementNotificationClient",
+    "RemoveElementNotificationClient",
+    "CreateGroups",
+    "GetGroupsOfElements",
+    "GetElementsOfGroups",
+    "GetSuspendGroupsMode",
+    "SetSuspendGroupsMode",
+    "GetFavoritesByType",
+    "GetFavoritePreviewImage",
+    "ApplyFavoritesToElementDefaults",
+    "CreateFavoritesFromElements",
+    "ImportFavorites",
+    "ExportFavorites",
+    "ApplyFavoritesToElements",
+    "UpdateFavoritesFromElements",
+    "RenameFavorites",
+    "DeleteFavorites",
+    "GetAllProperties",
+    "GetPropertyValuesOfElements",
+    "SetPropertyValuesOfElements",
+    "GetPropertyValuesOfAttributes",
+    "SetPropertyValuesOfAttributes",
+    "CreatePropertyGroups",
+    "DeletePropertyGroups",
+    "CreatePropertyDefinitions",
+    "DeletePropertyDefinitions",
+    "UpdatePropertyDefinitions",
+    "GetClassificationsOfElements",
+    "SetClassificationsOfElements",
+    "CreateClassificationSystems",
+    "CreateClassificationItems",
+    "DeleteClassificationSystems",
+    "DeleteClassificationItems",
+    "GetAttributesByType",
+    "DeleteAttributes",
+    "CreateLayers",
+    "CreateLayerCombinations",
+    "CreateLines",
+    "CreateFills",
+    "CreateZoneCategories",
+    "CreateMEPSystems",
+    "CreatePenTables",
+    "CreateProfiles",
+    "CreateBuildingMaterials",
+    "CreateComposites",
+    "CreateSurfaces",
+    "GetBuildingMaterialPhysicalProperties",
+    "GetLayerCombinations",
+    "GetLines",
+    "GetFills",
+    "GetZoneCategories",
+    "GetMEPSystems",
+    "GetPenTables",
+    "GetProfiles",
+    "GetComposites",
+    "GetSurfaces",
+    "GetLayers",
+    "GetBuildingMaterials",
+    "IFCFileOperation",
+    "GetElementsByIFCIds",
+    "GetIFCIdsOfElements",
+    "GetIFCTypeOfElements",
+    "GetIFCPropertiesOfElements",
+    "GetLibraries",
+    "ReloadLibraries",
+    "AddFilesToEmbeddedLibrary",
+    "GetAvailableLibraryParts",
+    "TeamworkSend",
+    "TeamworkReceive",
+    "ReserveElements",
+    "ReleaseElements",
+    "PublishPublisherSet",
+    "UpdateDrawings",
+    "GetDatabaseIdFromNavigatorItemId",
+    "CreateDetails",
+    "CreateWorksheets",
+    "CreateLayout",
+    "CreateLayoutSubset",
+    "CreateDrawings",
+    "ChangeDrawingLink",
+    "GetLayoutSettings",
+    "SetLayoutSettings",
+    "GetLayoutCustomScheme",
+    "GetModelViewOptions",
+    "GetViewSettings",
+    "SetViewSettings",
+    "GetView2DTransformations",
+    "SetViewRotation",
+    "CloneProjectMapItemToViewMap",
+    "CreateViewsInViewMap",
+    "CreateViewMapFolder",
+    "Set3DCutPlanes",
+    "FitInWindow",
+    "CreateSections",
+    "CreateInteriorElevations",
+    "MoveNavigatorItem",
+    "RenameNavigatorItem",
+    "DeleteNavigatorItems",
+    "GetNavigatorItemTree",
+    "CreateIssue",
+    "DeleteIssue",
+    "GetIssues",
+    "AddCommentToIssue",
+    "GetCommentsFromIssue",
+    "AttachElementsToIssue",
+    "DetachElementsFromIssue",
+    "GetElementsAttachedToIssue",
+    "ExportIssuesToBCF",
+    "ImportIssuesFromBCF",
+    "GetRevisionIssues",
+    "GetRevisionChanges",
+    "GetDocumentRevisions",
+    "GetCurrentRevisionChangesOfLayouts",
+    "GetRevisionChangesOfElements",
+    "GetDesignOptions",
+    "GetDesignOptionSets",
+    "GetDesignOptionCombinations",
+    "GetElementsOfDesignOptions",
+    "GetDesignOptionForElements",
+    "CreateDesignOptionSets",
+    "CreateDesignOptions",
+    "CreateDesignOptionCombinations",
+    "SetActiveDesignOptionsInCombinations",
+    "MoveElementsToDesignOptions",
+    "MoveDesignOptionsToAnotherSet",
+    "GetKeynoteTree",
+    "GetKeynoteAutoTexts",
+    "CreateKeynoteFolders",
+    "CreateKeynoteItems",
+    "ModifyKeynoteFolders",
+    "ModifyKeynoteItems",
+    "DeleteKeynoteFolders",
+    "DeleteKeynoteItems",
+    "CreateKeynoteLabels",
+    "GetMEPElements",
+    "GetMEPRoutingElements",
+    "GetMEPPorts",
+    "GetMEPDistributionSystems",
+    "CreateMEPRoutingElements",
+    "CreateMEPElements",
+    "ModifyMEPRoutingElements",
+    "ConnectMEPElements",
+    "GetMEPPreferenceTables",
+    "CreateSolidElementLinks",
+    "RemoveSolidElementLinks",
+    "GetSolidElementLinks",
+    "ShowScriptUI",
+    "GetScriptUIResult",
+    "GenerateDocumentation"
+  ],
+  "notRegistered": [],
+  "runtime": {
+    "QuitArchicad": {
+      "status": "unsafe",
+      "message": "закрывает Archicad"
+    },
+    "CloseProject": {
+      "status": "unsafe",
+      "message": "закрывает проект"
+    },
+    "SaveProject": {
+      "status": "unsafe",
+      "message": "сохраняет проект (запись на диск)"
+    },
+    "ReloadLibraries": {
+      "status": "unsafe",
+      "message": "перезагружает библиотеки (долго, меняет состояние)"
+    },
+    "TeamworkSend": {
+      "status": "unsafe",
+      "message": "отправляет изменения в Teamwork"
+    },
+    "TeamworkReceive": {
+      "status": "unsafe",
+      "message": "получает изменения из Teamwork"
+    },
+    "GetScriptUIResult": {
+      "status": "unsafe",
+      "message": "блокируется в ожидании UI"
+    },
+    "GetIssues": {
+      "status": "unsafe",
+      "message": "Issue Management на AC25 нестабилен — не трогать"
+    },
+    "GetCommentsFromIssue": {
+      "status": "unsafe",
+      "message": "Issue Management на AC25 нестабилен — не трогать"
+    },
+    "GetElementsAttachedToIssue": {
+      "status": "unsafe",
+      "message": "УРОНИЛ Archicad 25 — не вызывать"
+    },
+    "GetRevisionIssues": {
+      "status": "unsafe",
+      "message": "Issue Management на AC25 нестабилен — не трогать"
+    },
+    "GetAddOnVersion": {
+      "status": "ok",
+      "message": ""
+    },
+    "GetArchicadLocation": {
+      "status": "ok",
+      "message": ""
+    },
+    "GetCurrentWindowType": {
+      "status": "ok",
+      "message": ""
+    },
+    "GetUserGSID": {
+      "status": "version",
+      "message": "GetUserGSID requires Archicad 27 or later."
+    },
+    "GetProjectInfo": {
+      "status": "ok",
+      "message": ""
+    },
+    "GetProjectInfoFields": {
+      "status": "ok",
+      "message": ""
+    },
+    "GetStories": {
+      "status": "ok",
+      "message": ""
+    },
+    "GetHotlinks": {
+      "status": "ok",
+      "message": ""
+    },
+    "GetCalculationUnits": {
+      "status": "ok",
+      "message": ""
+    },
+    "GetGeoLocation": {
+      "status": "ok",
+      "message": ""
+    },
+    "GetSelectedElements": {
+      "status": "ok",
+      "message": ""
+    },
+    "GetSuspendGroupsMode": {
+      "status": "ok",
+      "message": ""
+    },
+    "GetAllProperties": {
+      "status": "ok",
+      "message": ""
+    },
+    "GetLibraries": {
+      "status": "ok",
+      "message": ""
+    },
+    "GetLayoutCustomScheme": {
+      "status": "ok",
+      "message": ""
+    },
+    "GetModelViewOptions": {
+      "status": "ok",
+      "message": ""
+    },
+    "GetRevisionChanges": {
+      "status": "ok",
+      "message": ""
+    },
+    "GetDocumentRevisions": {
+      "status": "ok",
+      "message": ""
+    },
+    "GetDesignOptions": {
+      "status": "version",
+      "message": "This command requires Archicad 29 or newer."
+    },
+    "GetDesignOptionSets": {
+      "status": "version",
+      "message": "This command requires Archicad 29 or newer."
+    },
+    "GetDesignOptionCombinations": {
+      "status": "version",
+      "message": "This command requires Archicad 27 or newer."
+    },
+    "GetKeynoteTree": {
+      "status": "version",
+      "message": "This command requires Archicad 28 or newer."
+    },
+    "GetMEPDistributionSystems": {
+      "status": "version",
+      "message": "This command requires Archicad 28 or newer."
+    },
+    "GetAvailableLibraryParts": {
+      "status": "ok",
+      "message": ""
+    },
+    "GetSectionElements": {
+      "status": "ok",
+      "message": ""
+    },
+    "GetView2DTransformations": {
+      "status": "ok",
+      "message": ""
+    },
+    "GetCurrentRevisionChangesOfLayouts": {
+      "status": "ok",
+      "message": ""
+    },
+    "GetFavoritesByType": {
+      "status": "ok",
+      "message": ""
+    },
+    "GetElementsByType": {
+      "status": "ok",
+      "message": ""
+    },
+    "GetAllElements": {
+      "status": "ok",
+      "message": ""
+    },
+    "GetDetailsOfElements": {
+      "status": "ok",
+      "message": ""
+    },
+    "Get3DBoundingBoxes": {
+      "status": "ok",
+      "message": ""
+    },
+    "FilterElements": {
+      "status": "ok",
+      "message": ""
+    },
+    "GetSubelementsOfHierarchicalElements": {
+      "status": "ok",
+      "message": ""
+    },
+    "GetIFCIdsOfElements": {
+      "status": "ok",
+      "message": ""
+    },
+    "GetIFCTypeOfElements": {
+      "status": "ok",
+      "message": ""
+    },
+    "GetIFCPropertiesOfElements": {
+      "status": "ok",
+      "message": ""
+    },
+    "GetGroupsOfElements": {
+      "status": "ok",
+      "message": ""
+    },
+    "GetClassificationsOfElements": {
+      "status": "ok",
+      "message": ""
+    },
+    "GetGDLParametersOfElements": {
+      "status": "ok",
+      "message": ""
+    },
+    "GetDimensionData": {
+      "status": "ok",
+      "message": ""
+    },
+    "GetPropertyValuesOfElements": {
+      "status": "ok",
+      "message": ""
+    },
+    "GetConnectedElements": {
+      "status": "ok",
+      "message": ""
+    },
+    "GetCollisions": {
+      "status": "ok",
+      "message": ""
+    },
+    "GetZoneBoundaries": {
+      "status": "version",
+      "message": "This command is only supported in ArchiCAD 28 or later."
+    },
+    "GetLayers": {
+      "status": "ok",
+      "message": ""
+    },
+    "GetComposites": {
+      "status": "ok",
+      "message": ""
+    },
+    "GetBuildingMaterials": {
+      "status": "ok",
+      "message": ""
+    },
+    "GetBuildingMaterialPhysicalProperties": {
+      "status": "ok",
+      "message": ""
+    },
+    "GetZoneCategories": {
+      "status": "ok",
+      "message": ""
+    },
+    "GetSurfaces": {
+      "status": "ok",
+      "message": ""
+    },
+    "GetProfiles": {
+      "status": "ok",
+      "message": ""
+    },
+    "GetLayerCombinations": {
+      "status": "error",
+      "message": "4002: Invalid command parameters (The JSON is invalid according to the JSON schema. Validation failed on schema rule 'additionalProperties' while trying to validate field on path '#/attributeIds'.)"
+    },
+    "GetFills": {
+      "status": "ok",
+      "message": ""
+    },
+    "GetLines": {
+      "status": "ok",
+      "message": ""
+    },
+    "GetPenTables": {
+      "status": "ok",
+      "message": ""
+    },
+    "GetPropertyValuesOfAttributes": {
+      "status": "ok",
+      "message": ""
+    },
+    "CreateWalls": {
+      "status": "ok",
+      "message": ""
+    },
+    "CreateColumns": {
+      "status": "ok",
+      "message": ""
+    },
+    "CreateBeams": {
+      "status": "ok",
+      "message": "",
+      "note": "работает"
+    },
+    "CreateSlabs": {
+      "status": "ok",
+      "message": ""
+    },
+    "CreateZones": {
+      "status": "ok",
+      "message": ""
+    },
+    "CreateWindows": {
+      "status": "error",
+      "message": "Failed to create window.",
+      "note": "на AC25 не удалось ни с параметрами, ни с favoriteName («Failed to create window»)"
+    },
+    "CreateDoors": {
+      "status": "error",
+      "message": "Failed to create door.",
+      "note": "на AC25 не удалось ни с параметрами, ни с favoriteName («Failed to create door»)"
+    },
+    "CreateOpenings": {
+      "status": "ok",
+      "message": ""
+    },
+    "CreateObjects": {
+      "status": "ok",
+      "message": "",
+      "note": "работает; libraryPartName — точное documentName библиотечного элемента (см. GetAvailableLibraryParts), короткие имена вроде «Стол» не находятся"
+    },
+    "CreateLamps": {
+      "status": "ok",
+      "message": "",
+      "note": "работает с точным documentName светильника (напр. «Люстра 25»)"
+    },
+    "CreateMorphs": {
+      "status": "ok",
+      "message": ""
+    },
+    "CreateRoofs": {
+      "status": "ok",
+      "message": "",
+      "note": "работает: и односкатная (pivotLine+angle), и многоскатная (levels)"
+    },
+    "CreateMeshes": {
+      "status": "ok",
+      "message": ""
+    },
+    "CreateStairs": {
+      "status": "ok",
+      "message": ""
+    },
+    "CreatePolylines": {
+      "status": "ok",
+      "message": ""
+    },
+    "CreateLineElements": {
+      "status": "ok",
+      "message": ""
+    },
+    "CreateArcs": {
+      "status": "ok",
+      "message": ""
+    },
+    "CreateCircles": {
+      "status": "ok",
+      "message": ""
+    },
+    "CreateHotspots": {
+      "status": "ok",
+      "message": ""
+    },
+    "CreateHatches": {
+      "status": "ok",
+      "message": ""
+    },
+    "CreateSplines": {
+      "status": "ok",
+      "message": ""
+    },
+    "CreateTexts": {
+      "status": "ok",
+      "message": ""
+    },
+    "CreateLabels": {
+      "status": "ok",
+      "message": "",
+      "note": "работает только с favoriteName; без него «Failed to create new Label»"
+    },
+    "CreateAssociativeDimensions": {
+      "status": "ok",
+      "message": ""
+    },
+    "CreateWallThicknessDimensions": {
+      "status": "ok",
+      "message": ""
+    },
+    "CreateAssociativeDimensionsOnSection": {
+      "status": "error",
+      "message": "The referenced 'sectionElementId' is not a valid section element.",
+      "note": "нужен guid элемента, нарисованного в базе разреза (GetSectionElements), а не маркера разреза"
+    },
+    "CreateClassificationSystems": {
+      "status": "ok",
+      "message": ""
+    },
+    "CreateClassificationItems": {
+      "status": "ok",
+      "message": ""
+    },
+    "SetClassificationsOfElements": {
+      "status": "ok",
+      "message": ""
+    },
+    "CreatePropertyGroups": {
+      "status": "ok",
+      "message": ""
+    },
+    "CreatePropertyDefinitions": {
+      "status": "ok",
+      "message": "",
+      "note": "работает, но обязателен defaultValue.basicDefaultValue; без него «failed to create the property»"
+    },
+    "CreateProjectInfoFields": {
+      "status": "ok",
+      "message": "",
+      "note": "работает; id поля — в ответе (autotext-…), в GetProjectInfoFields оно не видно"
+    },
+    "SetGeoLocation": {
+      "status": "ok",
+      "message": ""
+    },
+    "ModifyWalls": {
+      "status": "ok",
+      "message": ""
+    },
+    "ModifyColumns": {
+      "status": "ok",
+      "message": ""
+    },
+    "ModifyBeams": {
+      "status": "ok",
+      "message": "",
+      "note": "геометрия (level/координаты) меняется, сечение (width/height) — «Failed to modify beam cross section»"
+    },
+    "ModifySlabs": {
+      "status": "ok",
+      "message": ""
+    },
+    "ModifyMorphs": {
+      "status": "ok",
+      "message": ""
+    },
+    "ModifyRoofs": {
+      "status": "ok",
+      "message": "",
+      "note": "только многоскатные крыши (levels); односкатная — «Only multi-plane roofs are supported»"
+    },
+    "ModifyMeshes": {
+      "status": "ok",
+      "message": ""
+    },
+    "MoveElements": {
+      "status": "ok",
+      "message": ""
+    },
+    "RotateElements": {
+      "status": "ok",
+      "message": ""
+    },
+    "LockElements": {
+      "status": "ok",
+      "message": ""
+    },
+    "UnlockElements": {
+      "status": "ok",
+      "message": ""
+    },
+    "SetDetailsOfElements": {
+      "status": "ok",
+      "message": ""
+    },
+    "CreateGroups": {
+      "status": "error",
+      "message": "The Create Groups command is not supported in Archicad 25 or older.",
+      "note": "«not supported in Archicad 25 or older»"
+    },
+    "SetSuspendGroupsMode": {
+      "status": "ok",
+      "message": ""
+    },
+    "GetElementsOfGroups": {
+      "status": "error",
+      "message": "4002: Invalid command parameters (The JSON is invalid according to the JSON schema. Validation failed on schema rule 'additionalProperties' while trying to validate field on path '#/groupIds'.)",
+      "note": "не проверена (ошибка в параметрах теста); группы на AC25 всё равно не создать"
+    },
+    "ChangeSelectionOfElements": {
+      "status": "ok",
+      "message": "",
+      "note": "работает (добавить/снять выделение)"
+    },
+    "FitInWindow": {
+      "status": "ok",
+      "message": ""
+    },
+    "CreateSolidElementLinks": {
+      "status": "ok",
+      "message": ""
+    },
+    "GetSolidElementLinks": {
+      "status": "ok",
+      "message": ""
+    },
+    "RemoveSolidElementLinks": {
+      "status": "ok",
+      "message": ""
+    },
+    "CreateFavoritesFromElements": {
+      "status": "ok",
+      "message": ""
+    },
+    "RenameFavorites": {
+      "status": "ok",
+      "message": ""
+    },
+    "UpdateFavoritesFromElements": {
+      "status": "ok",
+      "message": ""
+    },
+    "ApplyFavoritesToElements": {
+      "status": "ok",
+      "message": ""
+    },
+    "ApplyFavoritesToElementDefaults": {
+      "status": "ok",
+      "message": "",
+      "note": "работает — и меняет параметры инструмента по умолчанию в текущей сессии"
+    },
+    "UpdateZones": {
+      "status": "ok",
+      "message": "",
+      "note": "работает (пересчёт всех зон)"
+    },
+    "HighlightElements": {
+      "status": "version",
+      "message": "HighlightElements command is not supported for this AC version."
+    },
+    "RebuildView": {
+      "status": "ok",
+      "message": ""
+    },
+    "Set3DCutPlanes": {
+      "status": "ok",
+      "message": "",
+      "note": "установить можно; снять через API на этой сборке нельзя ({} и [] отвергаются) — только вручную в Archicad"
+    },
+    "ChangeWindow": {
+      "status": "ok",
+      "message": ""
+    },
+    "CreateLayers": {
+      "status": "ok",
+      "message": ""
+    },
+    "CreateLayerCombinations": {
+      "status": "ok",
+      "message": ""
+    },
+    "CreateLines": {
+      "status": "ok",
+      "message": ""
+    },
+    "CreateFills": {
+      "status": "ok",
+      "message": ""
+    },
+    "CreateZoneCategories": {
+      "status": "ok",
+      "message": ""
+    },
+    "CreateMEPSystems": {
+      "status": "ok",
+      "message": "",
+      "note": "работает при domain (Piping/Ventilation/CableCarrier); без domain «Failed to create.»; MEPSystem не является attributeType штатного API AC25"
+    },
+    "CreatePenTables": {
+      "status": "ok",
+      "message": ""
+    },
+    "CreateBuildingMaterials": {
+      "status": "ok",
+      "message": ""
+    },
+    "CreateComposites": {
+      "status": "ok",
+      "message": ""
+    },
+    "CreateSurfaces": {
+      "status": "ok",
+      "message": ""
+    },
+    "CreateProfiles": {
+      "status": "ok",
+      "message": "",
+      "note": "на AC25 обязателен sourceAttributeId (копия существующего профиля); newSkins — «sourceAttributeId is required on this Archicad version»"
+    },
+    "CreateViewMapFolder": {
+      "status": "ok",
+      "message": ""
+    },
+    "CloneProjectMapItemToViewMap": {
+      "status": "ok",
+      "message": ""
+    },
+    "CreateViewsInViewMap": {
+      "status": "ok",
+      "message": ""
+    },
+    "SetViewSettings": {
+      "status": "ok",
+      "message": ""
+    },
+    "SetViewRotation": {
+      "status": "ok",
+      "message": ""
+    },
+    "RenameNavigatorItem": {
+      "status": "ok",
+      "message": ""
+    },
+    "CreateLayoutSubset": {
+      "status": "ok",
+      "message": "",
+      "note": "работает, но id созданного подмножества в ответе нет ({success:true}) — ищи по имени в LayoutBook"
+    },
+    "CreateLayout": {
+      "status": "ok",
+      "message": "",
+      "note": "работает; возвращает databaseId, а не navigatorItemId"
+    },
+    "MoveNavigatorItem": {
+      "status": "ok",
+      "message": ""
+    },
+    "CreateDetails": {
+      "status": "ok",
+      "message": "",
+      "note": "работает; возвращает databaseId"
+    },
+    "CreateWorksheets": {
+      "status": "ok",
+      "message": "",
+      "note": "работает; возвращает databaseId"
+    },
+    "CreateSections": {
+      "status": "ok",
+      "message": "",
+      "note": "работает только при активном окне плана этажа (ChangeWindow FloorPlan); в 3D-окне «Failed to create section»"
+    },
+    "CreateInteriorElevations": {
+      "status": "ok",
+      "message": "",
+      "note": "работает только при активном окне плана этажа"
+    },
+    "CreateDesignOptionSets": {
+      "status": "version",
+      "message": "This command requires Archicad 29 or newer."
+    },
+    "CreateKeynoteFolders": {
+      "status": "version",
+      "message": "This command requires Archicad 28 or newer."
+    },
+    "CreateMEPRoutingElements": {
+      "status": "version",
+      "message": "This command requires Archicad 28 or newer."
+    },
+    "CreateMEPElements": {
+      "status": "version",
+      "message": "This command requires Archicad 28 or newer."
+    },
+    "DeleteFavorites": {
+      "status": "ok",
+      "message": ""
+    },
+    "DeleteElements": {
+      "status": "ok",
+      "message": "",
+      "note": "3D-элементы удаляет; 2D (линии, дуги, штриховки, текст, размеры, сплайны, хотспоты) — success:true, но элементы остаются"
+    },
+    "DeleteNavigatorItems": {
+      "status": "ok",
+      "message": "",
+      "note": "папки карты видов, виды и макеты удаляет; базы ProjectMap (деталь, рабочий лист, развёртка, разрез) на AC25 — «Failed to delete navigator item»"
+    },
+    "DeleteAttributes": {
+      "status": "ok",
+      "message": ""
+    },
+    "DeletePropertyGroups": {
+      "status": "ok",
+      "message": ""
+    },
+    "DeleteClassificationItems": {
+      "status": "ok",
+      "message": ""
+    },
+    "DeleteClassificationSystems": {
+      "status": "ok",
+      "message": ""
+    },
+    "ModifyObjects": {
+      "status": "ok",
+      "message": ""
+    },
+    "SetGDLParametersOfElements": {
+      "status": "ok",
+      "message": ""
+    },
+    "ModifyLamps": {
+      "status": "ok",
+      "message": ""
+    },
+    "SetPropertyValuesOfElements": {
+      "status": "error",
+      "message": "Failed to set property value for element",
+      "note": "на созданном свойстве вернул «Failed to set property value» — доступность свойства (availability) должна включать классификацию элемента"
+    },
+    "UpdatePropertyDefinitions": {
+      "status": "error",
+      "message": "property is not expression-based",
+      "note": "только для expression-свойств («property is not expression-based»)"
+    },
+    "SetPropertyValuesOfAttributes": {
+      "status": "error",
+      "message": "Failed to set property value for attribute",
+      "note": "«Failed to set property value for attribute» — свойство должно быть доступно для атрибутов"
+    },
+    "DeletePropertyDefinitions": {
+      "status": "ok",
+      "message": ""
+    }
+  },
+  "note": "status: ok — работает; version — требует более новый Archicad; error — ошибка при проверке (см. message/note); unsafe — не вызывать. Команды записи проверены 2026-09-02 на копии проекта без сохранения; скилл их по-прежнему не использует.",
+  "writeCommandsTested": true
+}

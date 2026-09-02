@@ -11,8 +11,9 @@
   python ac.py values-for <guid,..> <Свойство,..>
                                           — то же, но для конкретных GUID
                                             (список, @файл или - из stdin)
-  python ac.py stories                    — список этажей из отметок стен
-                                            (elevation м, wall_count, story №)
+  python ac.py stories                    — список этажей: с Tapir — имена и
+                                            отметки из проекта, без него — из
+                                            отметок стен (elevation, wall_count)
   python ac.py validate-zones             — кросс-проверка зон: NetArea vs
                                             CalculatedArea; предупреждение >1%
   python ac.py zone-geometry              — зоны + bounding box геометрия:
@@ -20,12 +21,26 @@
   python ac.py zone-categories            — категории зон: имя + код
                                             (расшифровка Zone_ZoneCategoryCode)
 
+Команды, требующие аддон Tapir (см. tapir-check):
+  python ac.py tapir-check                — установлен ли Tapir, версия
+  python ac.py tapir <Команда> [JSON]     — любая команда Tapir (без префикса
+                                            TapirCommand.), ответ развёрнут
+  python ac.py selected                   — выделенные в Archicad элементы:
+                                            guid, тип, ID, этаж
+  python ac.py details <guid,..|@файл|->  — GetDetailsOfElements: геометрия
+                                            (полигон зоны, концы стены, хост
+                                            проёма, floorIndex)
+  python ac.py zone-polygons              — зоны с площадью по полигону,
+                                            этажом и сверкой с Zone_NetArea
+
 Примеры:
   python ac.py call API.GetAllElements
   python ac.py call API.GetElementsByType "{\"elementType\": \"Wall\"}"
   python ac.py find-prop Volume
   python ac.py values Wall General_NetVolume,General_Area > walls.json
   python ac.py values-for AAAA-...,BBBB-... General_Area,Construction_CompositeName
+  python ac.py tapir GetStories
+  python ac.py tapir GetDetailsOfElements "{\"elements\": [{\"elementId\": {\"guid\": \"...\"}}]}"
 
 Выход всегда JSON (удобно для дальнейшей обработки). Код возврата 1 при ошибке.
 """
@@ -256,8 +271,222 @@ def cmd_values_for(args: list[str]) -> None:
     out(_rows_for(elements, prop_names))
 
 
+# ---------------------------------------------------------------------------
+# Tapir — аддон с дополнительными командами (namespace TapirCommand).
+# Вызывается через штатную API.ExecuteAddOnCommand; ответ лежит в
+# result.addOnCommandResponse. Ловушка: команда, недоступная в этой версии
+# Archicad, возвращает succeeded=true, а ошибка «requires Archicad N or newer»
+# лежит внутри ответа — tapir() её вытаскивает и падает с понятным текстом.
+# ---------------------------------------------------------------------------
+
+TAPIR_NAMESPACE = "TapirCommand"
+
+
+class TapirError(Exception):
+    """Ошибка внутри addOnCommandResponse (в т.ч. «requires Archicad N»)."""
+
+
+def tapir_raw(name: str, params: dict | None = None):
+    """Вызов команды Tapir без аварийного выхода. Бросает TapirError, если
+    команда вернула ошибку в теле ответа; ApiBusyError/fail — как у call()."""
+    p: dict = {"addOnCommandId": {"commandNamespace": TAPIR_NAMESPACE,
+                                  "commandName": name}}
+    if params is not None:
+        p["addOnCommandParameters"] = params
+    result = call("API.ExecuteAddOnCommand", p)
+    resp = result.get("addOnCommandResponse")
+    if isinstance(resp, dict) and isinstance(resp.get("error"), dict) \
+            and "message" in resp["error"]:
+        raise TapirError(f"{name}: {resp['error']['message']}")
+    return resp
+
+
+def tapir(name: str, params: dict | None = None):
+    """Команда Tapir: возвращает содержимое addOnCommandResponse.
+    При ошибке внутри ответа — выход с текстом (напр. «requires Archicad 28»)."""
+    try:
+        return tapir_raw(name, params)
+    except TapirError as e:
+        fail(str(e))
+
+
+def tapir_version() -> str | None:
+    """Версия аддона Tapir или None, если он не установлен."""
+    try:
+        r = _request("API.IsAddOnCommandAvailable", {"addOnCommandId": {
+            "commandNamespace": TAPIR_NAMESPACE, "commandName": "GetAddOnVersion"}})
+    except ApiBusyError:
+        return None
+    if not (r or {}).get("available"):
+        return None
+    try:
+        return (tapir_raw("GetAddOnVersion") or {}).get("version")
+    except TapirError:
+        return None
+
+
+def has_tapir() -> bool:
+    return tapir_version() is not None
+
+
+def wrap_guids(guids: list[str]) -> list[dict]:
+    return [{"elementId": {"guid": g}} for g in guids]
+
+
+def polygon_area(points: list[dict]) -> float:
+    """Площадь многоугольника по формуле шнурков; контур может быть замкнут
+    (первая точка = последняя) или нет."""
+    pts = [(pt["x"], pt["y"]) for pt in points]
+    if len(pts) < 3:
+        return 0.0
+    if pts[0] != pts[-1]:
+        pts.append(pts[0])
+    acc = 0.0
+    for (x1, y1), (x2, y2) in zip(pts, pts[1:]):
+        acc += x1 * y2 - x2 * y1
+    return abs(acc) / 2
+
+
+def cmd_tapir_check() -> None:
+    ver = tapir_version()
+    if ver is None:
+        out({"installed": False,
+             "hint": "Аддон Tapir не найден. Установка: README, шаг 7 "
+                     "(Параметры → Менеджер Дополнений → Добавить .apx)."})
+        return
+    out({"installed": True, "version": ver})
+
+
+def cmd_tapir(args: list[str]) -> None:
+    if not args:
+        fail("Укажите команду Tapir, например: ac.py tapir GetStories")
+    name = args[0].removeprefix("TapirCommand.")
+    parameters = None
+    if len(args) > 1:
+        raw = args[1]
+        if raw.startswith("@"):
+            raw = open(raw[1:], encoding="utf-8").read()
+        elif raw == "-":
+            raw = sys.stdin.read()
+        parameters = json.loads(raw)
+    out(tapir(name, parameters))
+
+
+def _details(guids: list[str]) -> list[dict]:
+    """GetDetailsOfElements → строки {guid, type, id, floorIndex, details}."""
+    resp = tapir("GetDetailsOfElements", {"elements": wrap_guids(guids)})
+    rows = []
+    for g, d in zip(guids, resp.get("detailsOfElements", [])):
+        row = {"guid": g}
+        if "error" in d:
+            row["error"] = d["error"].get("message", d["error"])
+        else:
+            row.update({"type": d.get("type"), "id": d.get("id"),
+                        "floorIndex": d.get("floorIndex"),
+                        "layerIndex": d.get("layerIndex"),
+                        "details": d.get("details")})
+        rows.append(row)
+    return rows
+
+
+def cmd_selected() -> None:
+    """Выделенные в Archicad элементы (нужен Tapir): guid, тип, ID, этаж."""
+    sel = tapir("GetSelectedElements").get("elements", [])
+    guids = [e["elementId"]["guid"] for e in sel]
+    if not guids:
+        out([])
+        return
+    rows = _details(guids)
+    for r in rows:
+        r.pop("details", None)   # компактно: за геометрией — ac.py details
+    out(rows)
+
+
+def cmd_details(args: list[str]) -> None:
+    if not args:
+        fail("Формат: ac.py details <guid,guid,...|@файл|->")
+    guids = _read_guids(args[0])
+    if not guids:
+        fail("Укажите хотя бы один GUID")
+    out(_details(guids))
+
+
+def cmd_zone_polygons() -> None:
+    """Зоны через Tapir GetDetailsOfElements: площадь по полигону (с вычетом
+    отверстий), этаж по floorIndex, сверка с Zone_NetArea/CalculatedArea."""
+    zones = call("API.GetElementsByType", {"elementType": "Zone"})["elements"]
+    if not zones:
+        out([])
+        return
+    guids = [z["elementId"]["guid"] for z in zones]
+    details = _details(guids)
+    props = _rows_for(zones, ["Zone_NetArea", "Zone_CalculatedArea",
+                              "Zone_ZoneCategoryCode"])
+    stories = {s["index"]: s for s in tapir("GetStories").get("stories", [])}
+
+    cat_names: dict[str, str] = {}
+    cat_ids = sorted({(d.get("details") or {}).get("categoryAttributeId", {}).get("guid")
+                      for d in details if d.get("details")} - {None})
+    if cat_ids:
+        cats = call("API.GetZoneCategoryAttributes",
+                    {"attributeIds": [{"attributeId": {"guid": g}} for g in cat_ids]})
+        for g, item in zip(cat_ids, cats.get("attributes", [])):
+            attr = item.get("zoneCategoryAttribute", item)
+            if attr.get("name"):
+                cat_names[g] = attr["name"]
+
+    rows = []
+    for d, p in zip(details, props):
+        row = {"guid": d["guid"], "id": d.get("id")}
+        det = d.get("details") or {}
+        if "error" in d or not det:
+            row["error"] = d.get("error", "нет деталей")
+            rows.append(row)
+            continue
+        story = stories.get(d.get("floorIndex"), {})
+        outline = det.get("polygonOutline") or []
+        holes = det.get("holes") or []
+        area = polygon_area(outline) - sum(polygon_area(h) for h in holes)
+        net = p.get("Zone_NetArea") or 0
+        calc = p.get("Zone_CalculatedArea") or 0
+        row.update({
+            "name": det.get("name"), "number": det.get("numberStr"),
+            "floorIndex": d.get("floorIndex"),
+            "story_name": story.get("name") or None,
+            "story_level": story.get("level"),
+            "category": cat_names.get(det.get("categoryAttributeId", {}).get("guid")),
+            "categoryCode": p.get("Zone_ZoneCategoryCode"),
+            "polygon_area": round(area, 4),
+            "Zone_NetArea": round(net, 4), "Zone_CalculatedArea": round(calc, 4),
+            "points": max(len(outline) - 1, 0), "holes": len(holes),
+            "isManual": det.get("isManual"),
+        })
+        ref = net or calc
+        if ref and area and abs(area - ref) / ref > 0.005:
+            row["mismatch"] = {
+                "diff_m2": round(area - ref, 3),
+                "diff_pct": round((area - ref) / ref * 100, 1),
+                "hint": "полигон ≠ свойство площади: зона не пересчитана или "
+                        "категория с понижающим коэффициентом — сверь validate-zones",
+            }
+        rows.append(row)
+    out(rows)
+
+
 def cmd_stories() -> None:
-    """Список этажей из отметок стен: elevation (м от нуля проекта), wall_count, story."""
+    """Список этажей. С Tapir — из настроек этажей проекта (index, имя, отметка,
+    высота); без него — из отметок стен (elevation, wall_count). В обоих
+    случаях `story` — порядковый номер снизу вверх, `elevation` — м от нуля."""
+    if has_tapir():
+        st = tapir("GetStories").get("stories", [])
+        rows = []
+        for i, s in enumerate(sorted(st, key=lambda x: x["index"])):
+            rows.append({"story": i + 1, "index": s["index"],
+                         "name": s.get("name") or None,
+                         "elevation": round(s.get("level", 0.0), 3),
+                         "height": s.get("height"), "source": "tapir"})
+        out(rows)
+        return
     elements = call("API.GetElementsByType", {"elementType": "Wall"})["elements"]
     if not elements:
         fail("Стены не найдены — невозможно определить этажи")
@@ -274,7 +503,7 @@ def cmd_stories() -> None:
         elev = round(z_proj - z_home, 2)
         counts[elev] = counts.get(elev, 0) + 1
     stories = sorted(counts.items())
-    out([{"story": i + 1, "elevation": e, "wall_count": c}
+    out([{"story": i + 1, "elevation": e, "wall_count": c, "source": "walls"}
          for i, (e, c) in enumerate(stories)])
 
 
@@ -418,6 +647,11 @@ def main() -> None:
         "info": lambda: cmd_info(),
         "call": lambda: cmd_call(args),
         "types": lambda: cmd_types(),
+        "tapir-check": lambda: cmd_tapir_check(),
+        "tapir": lambda: cmd_tapir(args),
+        "selected": lambda: cmd_selected(),
+        "details": lambda: cmd_details(args),
+        "zone-polygons": lambda: cmd_zone_polygons(),
         "find-prop": lambda: cmd_find_prop(args),
         "values": lambda: cmd_values(args),
         "values-for": lambda: cmd_values_for(args),

@@ -320,6 +320,10 @@ python scripts/ac.py call API.GetClassificationsOfElements @params.json
 
 ## Этажи
 
+**С Tapir** всё проще: `ac.py stories` отдаёт этажи с именами и отметками,
+а `ac.py details` — `floorIndex` каждого элемента (см. раздел «Tapir» ниже).
+Далее — способ без аддона.
+
 Отдельной команды списка этажей в AC25 нет, и встроенного свойства с
 **именем** этажа тоже нет (`General_HomeStoryName` — из более новых версий,
 в AC25 даёт ошибку 4005). Практичная привязка элемента к этажу — отметка
@@ -547,9 +551,155 @@ for z in zones:
 с витражным остеклением. При срабатывании — найди проёмы зоны через
 пространственную привязку (см. «Проёмы зоны с GUID») и согласуй с пользователем.
 
+## Tapir: точная геометрия, этажи, выделение
+
+Все рецепты раздела требуют аддон Tapir (`ac.py tapir-check`). Без него
+используй разделы «Этажи: надёжный список из отметок стен» и «Геометрия из
+bounding boxes».
+
+### Площадь зоны по полигону
+
+```bash
+python scripts/ac.py zone-polygons > zones.json
+```
+
+Строка на зону: `guid`, `id`, `name`, `number`, `floorIndex`, `story_name`,
+`story_level`, `category`, `categoryCode`, `polygon_area` (шнурки по
+`polygonOutline` минус `holes`), `Zone_NetArea`, `Zone_CalculatedArea`,
+`points`, `holes`, `isManual`. Поле `mismatch` появляется при расхождении
+полигона со свойством > 0,5 %:
+
+- полигон **больше** свойства — зона не пересчитана (свойства устарели) или
+  категория с понижающим коэффициентом (лоджии, балконы: `CalculatedArea`
+  законно меньше). Смотри `category` и `validate-zones`;
+- полигон **меньше** — зона перекроена вручную (`isManual: true`) или
+  свойство считает по другому контуру. Покажи пользователю, не гадай.
+
+На проверенном проекте 159 из 160 зон совпали с `Zone_CalculatedArea`
+в пределах 0,2 %. Экспликацию строй на `polygon_area`, а `Zone_NetArea`
+показывай рядом как «по Archicad» — расхождения видны сразу.
+
+### Этаж элемента и имя этажа
+
+```python
+import json, subprocess
+stories = {s["index"]: s for s in json.loads(subprocess.check_output(
+    ["python", "scripts/ac.py", "stories"]))}          # index → {name, elevation, height}
+rows = json.loads(subprocess.check_output(
+    ["python", "scripts/ac.py", "details", "@guids.txt"]))
+for r in rows:
+    st = stories.get(r.get("floorIndex"), {})
+    r["story_name"] = st.get("name") or f"отм. {st.get('elevation')}"
+```
+
+`floorIndex` — индекс этажа в настройках проекта (подвал = −1, первый = 0).
+Имя этажа может быть пустым (`name: null`) — тогда подписывай отметкой.
+Окна/двери приходят со своим `floorIndex`, совпадающим с хост-стеной.
+
+### Элементы в зоне: point-in-polygon вместо bbox
+
+Полный список элементов зоны (то, чего не даёт `GetElementsRelatedToZones`):
+точка элемента внутри контура зоны на том же этаже.
+
+```python
+import json, subprocess
+from ac import call, tapir, wrap_guids
+
+def inside(x, y, poly):
+    """Луч вправо; poly — список {"x","y"}, замкнутый или нет."""
+    res, n = False, len(poly)
+    for i in range(n):
+        x1, y1 = poly[i]["x"], poly[i]["y"]
+        x2, y2 = poly[(i + 1) % n]["x"], poly[(i + 1) % n]["y"]
+        if (y1 > y) != (y2 > y) and x < x1 + (y - y1) * (x2 - x1) / (y2 - y1):
+            res = not res
+    return res
+
+zones = json.loads(subprocess.check_output(["python", "scripts/ac.py", "zone-polygons"]))
+zone_geom = {}
+for z in zones:
+    d = tapir("GetDetailsOfElements", {"elements": wrap_guids([z["guid"]])})
+    det = d["detailsOfElements"][0]["details"]
+    zone_geom[z["guid"]] = (z["floorIndex"], det["polygonOutline"], det.get("holes", []))
+
+cols = call("API.GetElementsByType", {"elementType": "Column"})["elements"]
+det = tapir("GetDetailsOfElements", {"elements": cols})["detailsOfElements"]
+for c, d in zip(cols, det):
+    o = d["details"]["origin"]
+    hits = [g for g, (fl, poly, holes) in zone_geom.items()
+            if fl == d["floorIndex"] and inside(o["x"], o["y"], poly)
+            and not any(inside(o["x"], o["y"], h) for h in holes)]
+    print(d["id"], "→", hits)
+```
+
+Точка элемента: колонны/объекты — `origin`; окна/двери — середина проёма на
+оси хост-стены; **стены** лежат на границе, поэтому тестируй две точки —
+середина стены ± нормаль × (толщина/2 + 5 см): стена принадлежит зонам с
+обеих сторон (для отделки это и нужно). Полигоны всех зон за один вызов:
+`tapir("GetDetailsOfElements", {"elements": wrap_guids(all_zone_guids)})`.
+
+### Длина стены и спецификация проёмов с хост-стеной
+
+```python
+import math
+from ac import call, tapir
+walls = call("API.GetElementsByType", {"elementType": "Wall"})["elements"]
+det = tapir("GetDetailsOfElements", {"elements": walls})["detailsOfElements"]
+for w, d in zip(walls, det):
+    g = d["details"]
+    if g.get("geometryType") == "Straight":
+        length = math.dist((g["begCoordinate"]["x"], g["begCoordinate"]["y"]),
+                           (g["endCoordinate"]["x"], g["endCoordinate"]["y"]))
+    else:  # дуговые — хорда × поправка на arcAngle, либо bbox как раньше
+        length = None
+    # g["height"], g["begThickness"], g["compositeId"]["guid"], g["structureType"]
+```
+
+Окна и двери: `details.ownerElementId.guid` — хост-стена, `width`/`height`/
+`sillHeight` (м), `libPart.name` — имя библиотечного элемента (тип
+заполнения), `reflected` — зеркальность. Спецификация заполнения проёмов
+собирается из `details` окон/дверей + `details` их хост-стен (этаж, состав)
+без единого обращения к свойствам.
+
+### Расчёт по выделенному
+
+```bash
+python scripts/ac.py selected                  # [{guid, type, id, floorIndex}]
+python scripts/ac.py selected | python -c "import json,sys; print(','.join(r['guid'] for r in json.load(sys.stdin)))" > sel.txt
+python scripts/ac.py values-for @sel.txt General_NetVolume,General_Area
+```
+
+Пусто — пользователь ничего не выделил; попроси выделить и повтори. Типы в
+выделении смешанные — группируй по `type`, прежде чем запрашивать свойства
+(свойства зон и стен разные).
+
+### Пользовательские свойства без угадывания имён
+
+```python
+from ac import tapir
+props = tapir("GetAllProperties")["properties"]
+user = [p for p in props if p.get("propertyType") == "UserDefined"]
+# p["propertyId"]["guid"], p["propertyGroupName"], p["propertyName"] → далее
+# штатный API.GetPropertyValuesOfElements с {"propertyId": {...}}
+```
+
+Так находятся марки, типы отделки и прочие поля, которые архитектор завёл
+сам — без перебора `localizedName`.
+
+### IFC-тип и IFC-свойства
+
+```bash
+python scripts/ac.py tapir GetIFCTypeOfElements @elements.json
+python scripts/ac.py tapir GetIFCPropertiesOfElements @elements.json
+```
+
+`ifcType` (IfcWall, IfcSlab, IfcBuildingElementProxy…) — переносимая
+классификация, когда своя не назначена; `ifcProperties` — наборы Pset с
+значениями, которые уйдут в экспорт.
+
 ## Геометрия из bounding boxes: когда свойствам зон нельзя доверять
 
-**Ограничение AC25 API:** полигон зоны (список вершин) API не отдаёт.
+**Ограничение штатного AC25 API (без Tapir):** полигон зоны (список вершин) API не отдаёт.
 Доступны только прямоугольные bounding boxes (`Get2DBoundingBoxes`,
 `Get3DBoundingBoxes`). Это не позволяет вычислить точную площадь — но даёт
 три полезных инструмента.
@@ -762,3 +912,7 @@ else:
 | error 4002 Invalid parameters | Чаще всего забыта обёртка elementId/propertyId |
 | error 4005 Property not found | Опечатка в nonLocalizedName или свойство новее AC25 |
 | value отсутствует, status notAvailable | Свойство неприменимо к этому типу элемента |
+| Tapir: `succeeded: true`, но внутри `addOnCommandResponse.error` «requires Archicad N» | Команде нужен более новый Archicad — см. tapir_supported.json |
+| Tapir: 4002 на параметрах «по документации» | Документация описывает master, установлен старый релиз — убери новый параметр |
+| Tapir: 4010 «does not have the registered Add-On command» | Аддон не установлен или опечатка в имени команды |
+| `WinError 10054`, затем 10061 на всё | **Archicad упал.** Не вызывай Issue-команды и не подставляй выдуманные GUID; попроси пользователя перезапустить |

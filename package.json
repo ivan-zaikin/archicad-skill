@@ -1,0 +1,26 @@
+{
+  "name": "dsh-archicad-skill",
+  "version": "0.2.0",
+  "description": "Скилл Archicad 25 для DeepSeek Harness: чтение модели, расчёт площадей и объёмов, составление ведомостей.",
+  "type": "module",
+  "main": "./deepseek-harness/index.js",
+  "files": [
+    "deepseek-harness/",
+    "skills/archicad/"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ivan-zaikin/archicad-skill.git"
+  },
+  "engines": {
+    "dsh": ">=0.2.2-rc.5 <0.3.0"
+  },
+  "dependencies": {
+    "yaml": "^2.8.2"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./deepseek-harness/cordis.patch.yml"
+    }
+  }
+}

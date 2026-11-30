@@ -1,9 +1,9 @@
 # archicad-skill
 
-Плагин для Claude (и скилл для Codex), который умеет работать с открытым проектом **Archicad 25**:
-считать площади и объёмы, составлять экспликации помещений, ведомости отделки,
-спецификации окон/дверей, квартирографию, ТЭП и другие документы по ГОСТ 21.501
-и СП 54.13330.
+Плагин для Claude и скилл для Codex и DeepSeek Harness. По данным открытого
+проекта **Archicad 25** считает площади и объёмы, составляет экспликации
+помещений, ведомости отделки, спецификации окон/дверей, квартирографию, ТЭП
+и другие документы по ГОСТ 21.501 и СП 54.13330.
 
 ---
 
@@ -194,6 +194,74 @@ Codex по умолчанию спрашивает разрешение на з�
 git -C "$HOME\archicad-skill" pull
 ```
 После этого перезапустите Codex.
+
+---
+
+## Установка для DeepSeek Harness (Windows)
+
+### Шаг 1. Запустить Harness и подключить модель
+
+- **Desktop.** Установите [DeepSeek Harness для Windows](https://www.deepseek.com/en/download/)
+  и войдите в аккаунт DeepSeek. При входе через аккаунт создавать API-ключ вручную не нужно.
+- **Веб-интерфейс.** Установите [актуальную Node.js LTS](https://nodejs.org/) и запустите
+  `npx.cmd @deepseek-ai/dsh web` в PowerShell. В открывшемся интерфейсе зайдите в
+  **Settings → Models** и добавьте ключ, созданный на [DeepSeek Platform](https://platform.deepseek.com/api_keys).
+  Поддерживаются и другие провайдеры. [Настройка моделей](https://deepseek-harness.github.io/deepseek-harness/en/guide/providers)
+
+Для моделей DeepSeek ежемесячная подписка не требуется. Запросы к модели
+оплачиваются по токенам с баланса DeepSeek Platform.
+[Условия Harness](https://deepseek.com/en/harness/terms-of-use/) · [Тарифы API](https://api-docs.deepseek.com/quick_start/pricing/)
+
+### Шаг 2. Установить плагин
+
+Проверьте, что Python доступен в PowerShell (`python --version`). При необходимости
+[установите Python](https://www.python.org/downloads/) и добавьте его в `PATH`.
+Пакет рассчитан на DeepSeek Harness 0.2.x начиная с `0.2.2-rc.5`.
+
+В Harness откройте **Plugins → Add plugin**, вставьте `github:ivan-zaikin/archicad-skill`
+и подтвердите установку. Если Harness предложит включить плагин, согласитесь.
+
+Для установки из локального архива укажите в том же окне полный путь к файлу
+`dsh-archicad-skill-0.2.0.tgz`. Архив можно собрать командой `npm.cmd pack`
+из корня репозитория. Для сборки нужен Node.js с npm.
+
+Плагин регистрирует скилл `archicad` и содержит его скрипты и справочники.
+
+### Шаг 3. Проверить подключение к Archicad
+
+Запустите Archicad 25 и откройте проект на том же компьютере, где работает
+Harness. Скилл обращается к Archicad по `http://127.0.0.1:19723`.
+Выберите рабочую папку в Harness и напишите в новом чате **«Используй скилл
+archicad, проверь версию Archicad и наличие Tapir»**. Для чтения контуров зон
+и выделенных элементов установите [аддон Tapir](#шаг-7-необязательно-аддон-tapir-для-archicad).
+
+### Ручная установка скилла
+
+Скачайте репозиторий через **Code → Download ZIP** и распакуйте его или клонируйте через Git.
+
+Выполните эти команды в PowerShell, открытом в корне скачанного репозитория.
+
+```powershell
+$dshHome = if ($env:DSH_HOME) { $env:DSH_HOME } else { Join-Path $env:USERPROFILE '.dsh' }
+$skillDir = Join-Path $dshHome 'skills\archicad'
+New-Item -ItemType Directory -Path $skillDir -Force | Out-Null
+Copy-Item -Path '.\skills\archicad\*' -Destination $skillDir -Recurse -Force
+```
+
+По умолчанию `SKILL.md`, `scripts` и `references` окажутся в
+`%USERPROFILE%\.dsh\skills\archicad`. Для установки только в один проект можно
+указать в `$skillDir` путь к `.dsh\skills\archicad` в корне этого проекта.
+[Каталоги скиллов Harness](https://deepseek-harness.github.io/deepseek-harness/en/reference/subsystems/skills#local-discovery-priority)
+
+Чтобы проверить подключение из PowerShell после ручной установки, выполните
+команду в том же окне.
+
+```powershell
+python (Join-Path $skillDir 'scripts\ac.py') info
+```
+
+Команда должна вернуть версию и сборку Archicad. Для обновления скачайте
+свежую версию репозитория и повторите команды копирования.
 
 ---
 
